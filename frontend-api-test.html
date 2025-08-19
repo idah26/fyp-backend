@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>Test API Endpoints</h1>
+    
+    <h2>Test 1: Check if applications exist</h2>
+    <button onclick="testApplicationsList()">Get All Applications (Admin)</button>
+    <div id="allApps"></div>
+    
+    <h2>Test 2: Check user applications</h2>
+    <input type="text" id="userEmail" placeholder="Enter user email" value="test@example.com">
+    <button onclick="testUserApplications()">Get User Applications</button>
+    <div id="userApps"></div>
+    
+    <h2>Test 3: Test JSON endpoint</h2>
+    <button onclick="testJsonEndpoint()">Test JSON Support</button>
+    <div id="jsonTest"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5050/api';
+        
+        async function testApplicationsList() {
+            try {
+                const response = await fetch(`${API_BASE}/staff/applications`);
+                const data = await response.json();
+                document.getElementById('allApps').innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('allApps').innerHTML = `Error: ${error.message}`;
+            }
+        }
+        
+        async function testUserApplications() {
+            const email = document.getElementById('userEmail').value;
+            try {
+                const response = await fetch(`${API_BASE}/users/${email}/applications`);
+                const data = await response.json();
+                document.getElementById('userApps').innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('userApps').innerHTML = `Error: ${error.message}`;
+            }
+        }
+        
+        async function testJsonEndpoint() {
+            try {
+                const response = await fetch(`${API_BASE}/applications/test`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ test: 'data', message: 'hello' })
+                });
+                const data = await response.text();
+                document.getElementById('jsonTest').innerHTML = `Response: ${data}`;
+            } catch (error) {
+                document.getElementById('jsonTest').innerHTML = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
